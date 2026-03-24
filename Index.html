@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مصمم الخلطة الكونكريتية - ACI 211</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #0f1923;
+    color: #e0e6ed;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    background: linear-gradient(135deg, #1a2a3a, #0d1f2d);
+    border-radius: 16px;
+    margin-bottom: 24px;
+    border: 1px solid #2a4060;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at 60% 40%, rgba(0,150,255,0.06), transparent 60%);
+  }
+  .header h1 { font-size: 1.8em; color: #4db8ff; font-weight: 700; margin-bottom: 6px; }
+  .header p { color: #7a9ab5; font-size: 0.95em; }
+  .badge { display: inline-block; background: #1a3a5c; color: #4db8ff; padding: 3px 12px; border-radius: 20px; font-size: 0.8em; margin-top: 8px; border: 1px solid #2a5a8c; }
+
+  .steps-nav {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .step-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #2a4060;
+    background: #1a2a3a;
+    color: #7a9ab5;
+    cursor: pointer;
+    font-size: 0.82em;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .step-btn.active { background: #0a3a6a; color: #4db8ff; border-color: #4db8ff; }
+  .step-btn.done { background: #0a3a2a; color: #4dffaa; border-color: #4dffaa; }
+  .step-btn:hover:not(.active) { background: #1f3a55; }
+
+  .card {
+    background: #1a2a3a;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #2a4060;
+  }
+  .card-title {
+    font-size: 1.1em;
+    font-weight: 700;
+    color: #4db8ff;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon {
+    width: 32px; height: 32px;
+    background: #0a3a6a;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1em;
+  }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media(max-width: 600px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  .field { margin-bottom: 4px; }
+  .field label {
+    display: block;
+    font-size: 0.82em;
+    color: #7a9ab5;
+    margin-bottom: 5px;
+    font-weight: 600;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 10px 14px;
+    background: #0f1923;
+    border: 1px solid #2a4060;
+    border-radius: 8px;
+    color: #e0e6ed;
+    font-size: 0.95em;
+    font-family: inherit;
+    transition: border-color 0.2s;
+    direction: ltr;
+    text-align: right;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: #4db8ff;
+    background: #131f2d;
+  }
+  .field .hint { font-size: 0.75em; color: #4a7a9b; margin-top: 4px; }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 1em;
+    font-weight: 700;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #0a6aaa, #0a4a8a);
+    color: white;
+    border: 1px solid #4db8ff;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, #1a7aba, #1a5a9a); transform: translateY(-1px); }
+  .btn-success {
+    background: linear-gradient(135deg, #0a6a3a, #0a4a2a);
+    color: #4dffaa;
+    border: 1px solid #4dffaa;
+  }
+  .btn-secondary {
+    background: #1a2a3a;
+    color: #7a9ab5;
+    border: 1px solid #2a4060;
+  }
+
+  .result-box {
+    background: #0f1923;
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid #2a4060;
+    margin-bottom: 12px;
+  }
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #1a2a3a;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { color: #7a9ab5; font-size: 0.9em; }
+  .result-value { font-weight: 700; font-size: 1em; color: #4db8ff; }
+  .result-value.green { color: #4dffaa; }
+  .result-value.yellow { color: #ffdd4d; }
+  .result-value.red { color: #ff6b6b; }
+
+  .calc-step {
+    background: #0f1923;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-right: 3px solid #4db8ff;
+    font-size: 0.88em;
+    line-height: 1.7;
+  }
+  .calc-step .step-title { color: #4db8ff; font-weight: 700; margin-bottom: 6px; }
+  .calc-step code {
+    display: block;
+    background: #1a2a3a;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #4dffaa;
+    margin: 6px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95em;
+  }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 0.88em;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .alert-info { background: #0a2a4a; border: 1px solid #1a4a7a; color: #8ac8ff; }
+  .alert-success { background: #0a2a1a; border: 1px solid #1a5a2a; color: #4dffaa; }
+  .alert-warn { background: #2a2a0a; border: 1px solid #5a5a1a; color: #ffdd4d; }
+  .alert-danger { background: #2a0a0a; border: 1px solid #5a1a1a; color: #ff8a8a; }
+
+  .big-result {
+    text-align: center;
+    padding: 20px;
+    background: linear-gradient(135deg, #0a2a4a, #0a1a2a);
+    border-radius: 12px;
+    border: 1px solid #4db8ff;
+    margin-bottom: 16px;
+  }
+  .big-result .val { font-size: 3em; font-weight: 900; color: #4db8ff; line-height: 1; }
+  .big-result .unit { font-size: 1em; color: #7a9ab5; }
+  .big-result .lbl { font-size: 0.85em; color: #7a9ab5; margin-top: 4px; }
+
+  .final-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+  }
+  .final-table th {
+    background: #0a2a4a;
+    color: #4db8ff;
+    padding: 10px 14px;
+    text-align: right;
+    font-weight: 700;
+    border-bottom: 2px solid #4db8ff;
+  }
+  .final-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #1a2a3a;
+    color: #c0d0e0;
+  }
+  .final-table tr:hover td { background: #1a2a3a; }
+  .final-table .highlight td { color: #4dffaa; font-weight: 600; }
+
+  .progress-bar {
+    height: 6px;
+    background: #1a2a3a;
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4db8ff, #4dffaa);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .wc-gauge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: #0f1923;
+    border-radius: 8px;
+    margin-top: 10px;
+  }
+  .wc-bar { flex: 1; height: 12px; background: #1a2a3a; border-radius: 6px; overflow: hidden; }
+  .wc-fill { height: 100%; border-radius: 6px; transition: width 0.5s; }
+
+  .tip-box {
+    background: #0a2a1a;
+    border: 1px solid #1a5a2a;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-size: 0.85em;
+    color: #7adda8;
+  }
+  .tip-box strong { color: #4dffaa; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; flex-wrap: wrap; }
+
+  .material-card {
+    background: #0f1923;
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid #2a4060;
+    text-align: center;
+  }
+  .material-card .mat-icon { font-size: 2em; margin-bottom: 8px; }
+  .material-card .mat-name { font-size: 0.82em; color: #7a9ab5; margin-bottom: 6px; }
+  .material-card .mat-val { font-size: 1.4em; font-weight: 700; color: #4dffaa; }
+  .material-card .mat-unit { font-size: 0.75em; color: #4a7a9b; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏗️ مصمم الخلطة الكونكريتية</h1>
+  <p>طريقة ACI 211 — من الصفر حتى التقرير النهائي</p>
+  <span class="badge">للاستخدام المختبري العملي</span>
+  <div class="progress-bar" style="margin-top:14px;max-width:400px;margin-left:auto;margin-right:auto;">
+    <div class="progress-fill" id="mainProgress" style="width:14%"></div>
+  </div>
+</div>
+
+<div class="steps-nav">
+  <button class="step-btn active" onclick="goTo(0)" id="nav0">① المتطلبات</button>
+  <button class="step-btn" onclick="goTo(1)" id="nav1">② فحص المواد</button>
+  <button class="step-btn" onclick="goTo(2)" id="nav2">③ التصميم</button>
+  <button class="step-btn" onclick="goTo(3)" id="nav3">④ التصحيح</button>
+  <button class="step-btn" onclick="goTo(4)" id="nav4">⑤ النتائج</button>
+  <button class="step-btn" onclick="goTo(5)" id="nav5">⑥ التقرير</button>
+</div>
+
+<!-- STEP 0: Requirements -->
+<div class="section active" id="sec0">
+  <div class="card">
+    <div class="card-title"><div class="icon">📋</div> متطلبات المشروع</div>
+    <div class="grid2">
+      <div class="field">
+        <label>مقاومة الكونكريت المطلوبة fck (MPa)</label>
+        <input type="number" id="fck" value="40" min="15" max="100" step="1" placeholder="مثال: 27 أو 40 أو 55">
+        <div class="hint">أدخل الرقم مباشرة — مثال: 27 تعني C-27 | النطاق: 15 ~ 100 MPa</div>
+      </div>
+      <div class="field">
+        <label>نوع المنشأ / الاستخدام</label>
+        <input type="text" id="usage" placeholder="مثال: Pile Cap أو أساس أو عمود أو بلاطة" oninput="onUsageInput()">
+        <div class="hint" id="usageHint" style="min-height:18px">اكتب نوع المنشأ — ستظهر المتطلبات تلقائياً</div>
+      </div>
+      <div class="field">
+        <label>حدود الهبوط — من (mm)</label>
+        <input type="number" id="slumpFrom" value="180" min="0" max="300" placeholder="180">
+        <div class="hint">الحد الأدنى للهبوط</div>
+      </div>
+      <div class="field">
+        <label>حدود الهبوط — إلى (mm)</label>
+        <input type="number" id="slumpTo" value="220" min="0" max="300" placeholder="220">
+        <div class="hint">الحد الأعلى للهبوط</div>
+      </div>
+      <div class="field">
+        <label>الانحراف المعياري للمختبر σ</label>
+        <select id="sigma" onchange="onSigmaChange()">
+          <option value="0">0 MPa — بدون هامش (أسلوب المصمم) ⭐</option>
+          <option value="4">4 MPa — مختبر ممتاز</option>
+          <option value="5">5 MPa — مختبر جيد</option>
+          <option value="6">6 MPa — مختبر عادي</option>
+          <option value="7">7 MPa — بدون سجلات</option>
+        </select>
+        <div class="hint" id="sigmaHint" style="color:#4dffaa">✅ التصميم مباشرة على fck — يطابق أسلوب النماذج الحقيقية</div>
+      </div>
+    </div>
+    <div class="alert alert-info" style="margin-top:16px">
+      <span>💡</span>
+      <div id="sigmaAlert">
+        <strong>بدون انحراف معياري:</strong> المصمم يصمم مباشرة على fck ويعتمد على جودة الإسمنت 42.5R والإضافة الملدّنة لتحقيق هامش أمان طبيعي. هذا الأسلوب يطابق النماذج الحقيقية التي أرسلتها.
+      </div>
+    </div>
+    <div class="btn-row"><button class="btn btn-primary" onclick="calcFcm()">التالي: فحص المواد ←</button></div>
+  </div>
+</div>
+
+<!-- STEP 1: Materials -->
+<div class="section" id="sec1">
+  <div class="card">
+    <div class="card-title"><div class="icon">🔬</div> بيانات فحص المواد من المختبر</div>
+    <div class="alert alert-warn">
+      <span>⚠️</span>
+      <div>أدخل البيانات الحقيقية من فحوصاتك. إذا لم تكن متوفرة استخدم القيم الافتراضية المكتوبة.</div>
+    </div>
+
+    <p style="color:#4db8ff;font-weight:700;margin-bottom:12px;margin-top:4px;">🏭 الإسمنت</p>
+    <div class="grid3">
+      <div class="field">
+        <label>نوع الإسمنت</label>
+        <select id="cementType">
+          <option value="OPC42">OPC 42.5N</option>
+          <option value="OPC42R" selected>OPC 42.5R (سريع)</option>
+          <option value="OPC52">OPC 52.5R</option>
+          <option value="SRC">SRC (مقاوم للكبريتات)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>الكثافة النوعية (g/cm³)</label>
+        <input type="number" id="cementSG" value="3.15" step="0.01" min="3.0" max="3.2">
+        <div class="hint">القيمة المعتادة: 3.10 ~ 3.15</div>
+      </div>
+    </div>
+
+    <p style="color:#4dffaa;font-weight:700;margin-bottom:12px;margin-top:18px;">🟡 الرمل</p>
+    <div class="grid3">
+      <div class="field">
+        <label>نوع الرمل</label>
+        <select id="sandType">
+          <option value="washed" selected>مغسول Washed</option>
+          <option value="natural">طبيعي</option>
+          <option value="crushed">مكسور</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>معامل النعومة FM</label>
+        <input type="number" id="sandFM" value="2.7" step="0.1" min="1.5" max="3.5">
+        <div class="hint">2.3~2.6 ناعم | 2.6~2.9 متوسط ✅ | 2.9~3.2 خشن</div>
+      </div>
+      <div class="field">
+        <label>الكثافة النوعية</label>
+        <input type="number" id="sandSG" value="2.65" step="0.01">
+        <div class="hint">القيمة المعتادة: 2.60 ~ 2.70</div>
+      </div>
+      <div class="field">
+        <label>امتصاص الرمل (%)</label>
+        <input type="number" id="sandAbs" value="1.5" step="0.1" min="0" max="10">
+        <div class="hint">مقبول: أقل من 3%</div>
+      </div>
+      <div class="field">
+        <label>رطوبة الرمل الحالية (%)</label>
+        <input type="number" id="sandMC" value="3.0" step="0.1" min="0" max="15">
+        <div class="hint">قِسها يومياً في الصباح!</div>
+      </div>
+    </div>
+
+    <p style="color:#ffdd4d;font-weight:700;margin-bottom:8px;margin-top:18px;">🔵 الحصى</p>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;background:#0f1923;padding:10px 14px;border-radius:8px;border:1px solid #2a4060;">
+      <input type="checkbox" id="gravelFixed" checked style="width:18px;height:18px;cursor:pointer;accent-color:#4dffaa;">
+      <label for="gravelFixed" style="cursor:pointer;font-size:0.88em;color:#e0e6ed;">
+        <strong style="color:#4dffaa">تثبيت الحصى على 1020 kg/m³</strong>
+        <span style="color:#7a9ab5;margin-right:6px">— كما يفعل المصمم في النماذج الحقيقية</span>
+      </label>
+      <span id="gravelModeLabel" style="margin-right:auto;font-size:0.78em;background:#0a3a2a;color:#4dffaa;padding:3px 10px;border-radius:12px;border:1px solid #4dffaa">مثبّت ✅</span>
+    </div>
+    <div class="grid3">
+      <div class="field">
+        <label>حجم الحصى — من (mm)</label>
+        <input type="number" id="gravelSizeMin" value="5" min="1" max="50" placeholder="مثال: 5">
+        <div class="hint">الحد الأدنى لحجم الحصى</div>
+      </div>
+      <div class="field">
+        <label>حجم الحصى — إلى (mm)</label>
+        <input type="number" id="gravelSize" value="17" min="5" max="100" placeholder="مثال: 17">
+        <div class="hint">الحد الأعلى — يُستخدم في حسابات ACI</div>
+      </div>
+      <div class="field">
+        <label>الكثافة النوعية</label>
+        <input type="number" id="gravelSG" value="2.68" step="0.01">
+        <div class="hint">القيمة المعتادة: 2.60 ~ 2.80</div>
+      </div>
+      <div class="field">
+        <label>الكثافة المدكوكة (kg/m³)</label>
+        <input type="number" id="gravelRD" value="1650" step="10">
+        <div class="hint">القيمة المعتادة: 1550 ~ 1750</div>
+      </div>
+      <div class="field">
+        <label>امتصاص الحصى (%)</label>
+        <input type="number" id="gravelAbs" value="1.0" step="0.1" min="0" max="5">
+        <div class="hint">مقبول: أقل من 3%</div>
+      </div>
+      <div class="field">
+        <label>رطوبة الحصى الحالية (%)</label>
+        <input type="number" id="gravelMC" value="0.5" step="0.1" min="0" max="10">
+      </div>
+    </div>
+
+    <p style="color:#ff9a4d;font-weight:700;margin-bottom:12px;margin-top:18px;">⚗️ الإضافة الكيميائية</p>
+    <div class="grid3">
+      <div class="field">
+        <label>نوع الإضافة</label>
+        <select id="admixType">
+          <option value="none">بدون إضافة</option>
+          <option value="plasticizer">Plasticizer (ملدّن عادي)</option>
+          <option value="superplasticizer" selected>Superplasticizer (ملدّن قوي)</option>
+          <option value="retarder">Retarder (مبطئ للشك)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>جرعة الإضافة (% من السمنت)</label>
+        <input type="number" id="admixDose" value="1.0" step="0.1" min="0" max="3">
+        <div class="hint">Superplasticizer: 0.8~1.2%</div>
+      </div>
+      <div class="field">
+        <label>تخفيض الماء المتوقع (%)</label>
+        <input type="number" id="waterReduction" value="37" step="1" min="0" max="40">
+        <div class="hint">Superplasticizer: 30~40% | عادي: 10~15%</div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(0)">← السابق</button>
+      <button class="btn btn-primary" onclick="goTo(2); calcMix()">حساب الخلطة ←</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 2: Design -->
+<div class="section" id="sec2">
+  <div id="calcSteps"></div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(1)">← السابق</button>
+    <button class="btn btn-primary" onclick="goTo(3)">تصحيح الرطوبة ←</button>
+  </div>
+</div>
+
+<!-- STEP 3: Moisture Correction -->
+<div class="section" id="sec3">
+  <div class="card">
+    <div class="card-title"><div class="icon">💧</div> تصحيح الرطوبة الميدانية</div>
+    <div class="alert alert-info">
+      <span>💡</span>
+      <div>الرمل والحصى في الموقع يحتويان رطوبة → تؤثر على كمية الماء الفعلية. هذا التصحيح ضروري لكل صبة!</div>
+    </div>
+    <div id="moistureCalc"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(2)">← السابق</button>
+      <button class="btn btn-primary" onclick="goTo(4)">النتائج النهائية ←</button>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 4: Results -->
+<div class="section" id="sec4">
+  <div id="finalResults"></div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="goTo(3)">← السابق</button>
+    <button class="btn btn-success" onclick="goTo(5)">📋 إنشاء التقرير ←</button>
+  </div>
+</div>
+
+<!-- STEP 5: Report -->
+<div class="section" id="sec5">
+  <div class="card">
+    <div class="card-title"><div class="icon">📄</div> تقرير تصميم الخلطة الكونكريتية</div>
+    <div id="reportContent"></div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(4)">← السابق</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة التقرير</button>
+      <button class="btn btn-success" onclick="goTo(0); resetAll()">🔄 خلطة جديدة</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let state = {};
+let currentStep = 0;
+
+const doneSteps = new Set();
+
+function goTo(step) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec' + step).classList.add('active');
+  document.querySelectorAll('.step-btn').forEach((b,i) => {
+    b.classList.remove('active');
+    if(doneSteps.has(i) && i !== step) b.classList.add('done');
+    else b.classList.remove('done');
+  });
+  document.getElementById('nav' + step).classList.add('active');
+  currentStep = step;
+  document.getElementById('mainProgress').style.width = ((step+1)/6*100) + '%';
+  window.scrollTo(0,0);
+}
+
+function onSigmaChange() {
+  const sigma = parseFloat(document.getElementById('sigma').value);
+  const hint  = document.getElementById('sigmaHint');
+  const alert = document.getElementById('sigmaAlert');
+  if(sigma === 0){
+    hint.style.color = '#4dffaa';
+    hint.textContent = '✅ التصميم مباشرة على fck — يطابق أسلوب النماذج الحقيقية';
+    alert.innerHTML = '<strong>بدون انحراف معياري:</strong> المصمم يصمم مباشرة على fck ويعتمد على جودة الإسمنت 42.5R والإضافة الملدّنة لتحقيق هامش أمان طبيعي. هذا الأسلوب يطابق النماذج الحقيقية التي أرسلتها.';
+  } else {
+    hint.style.color = '#7a9ab5';
+    hint.textContent = `fcm = fck + 1.645 × ${sigma} = fck + ${(1.645*sigma).toFixed(1)} MPa`;
+    alert.innerHTML = `<strong>مع انحراف معياري ${sigma} MPa:</strong> يضيف هامش أمان إحصائي ${(1.645*sigma).toFixed(1)} MPa فوق المقاومة المطلوبة. يُستخدم عندما تريد الالتزام الصارم بكود ACI/BS EN وعندك سجلات مختبر موثقة.`;
+  }
+}
+
+function calcFcm() {
+  const fck      = parseFloat(document.getElementById('fck').value);
+  const sigma    = parseFloat(document.getElementById('sigma').value);
+  const slumpFrom = parseFloat(document.getElementById('slumpFrom').value) || 180;
+  const slumpTo   = parseFloat(document.getElementById('slumpTo').value)   || 220;
+  // sigma=0 → design directly on fck (matches real lab mixes)
+  const fcm = sigma === 0 ? fck : fck + 1.645 * sigma;
+  state.fck       = fck;
+  state.sigma     = sigma;
+  state.fcm       = fcm;
+  state.slump     = (slumpFrom + slumpTo) / 2;
+  state.slumpFrom = slumpFrom;
+  state.slumpTo   = slumpTo;
+  state.usage     = document.getElementById('usage').value || '—';
+  doneSteps.add(0);
+  goTo(1);
+}
+
+// ACI 211 tables
+const WC_TABLE = {20:0.56, 25:0.50, 30:0.44, 35:0.39, 40:0.34, 45:0.31, 48:0.30, 50:0.29, 55:0.27};
+function getWC(fcm) {
+  const keys = Object.keys(WC_TABLE).map(Number).sort((a,b)=>a-b);
+  for(let i=0;i<keys.length-1;i++){
+    if(fcm>=keys[i] && fcm<=keys[i+1]){
+      const t = (fcm-keys[i])/(keys[i+1]-keys[i]);
+      return WC_TABLE[keys[i]] + t*(WC_TABLE[keys[i+1]]-WC_TABLE[keys[i]]);
+    }
+  }
+  if(fcm<keys[0]) return WC_TABLE[keys[0]];
+  return WC_TABLE[keys[keys.length-1]];
+}
+
+// ═══════════════════════════════════════════
+// SMART ELEMENT TYPE DETECTION
+// Detects Arabic and English keywords → returns limits
+// ═══════════════════════════════════════════
+const ELEMENT_RULES = [
+  {
+    keys: ['pile','خازوق','خوازيق','pile cap','raft','رافت','لبشة','أساس عميق','اساس عميق'],
+    label: 'خوازيق / أساسات عميقة',
+    minCement: 400, maxWC: 0.40,
+    color: '#ff6b6b', icon: '🔴',
+    note: 'بيئة خورودة — متطلبات صارمة'
+  },
+  {
+    keys: ['raft foundation','foundation','أساس','اساس','قاعدة','قواعد','pile cap','ground beam','حزام أرضي'],
+    label: 'أساسات وقواعد',
+    minCement: 350, maxWC: 0.45,
+    color: '#f5a623', icon: '🟠',
+    note: 'تحت الأرض — متطلبات متوسطة'
+  },
+  {
+    keys: ['basement','بدروم','waterproof','مقاوم للماء','قبو'],
+    label: 'بدروم / مقاوم للماء',
+    minCement: 380, maxWC: 0.42,
+    color: '#a78bfa', icon: '🟣',
+    note: 'ضغط مائي — يُنصح بـ Microsilica'
+  },
+  {
+    keys: ['column','عمود','أعمدة','اعمدة','shear wall','جدار قص','core wall'],
+    label: 'أعمدة وجدران',
+    minCement: 320, maxWC: 0.50,
+    color: '#4db8ff', icon: '🔵',
+    note: 'عناصر رأسية — متطلبات عادية'
+  },
+  {
+    keys: ['beam','كمرة','كمرات','جسر','جائز','ground beam'],
+    label: 'كمرات وجسور',
+    minCement: 320, maxWC: 0.50,
+    color: '#4db8ff', icon: '🔵',
+    note: 'عناصر أفقية — متطلبات عادية'
+  },
+  {
+    keys: ['slab','بلاطة','بلاطات','سقف','أسقف','roof','flat slab','hollow block','هولوبلوك'],
+    label: 'بلاطات وأسقف',
+    minCement: 300, maxWC: 0.55,
+    color: '#4dffaa', icon: '🟢',
+    note: 'عناصر أفقية — متطلبات عادية'
+  },
+  {
+    keys: ['screed','تسوية','صبة تسوية','ميلان','تسطيح','leveling','floor','أرضية'],
+    label: 'صبة تسوية / Screed',
+    minCement: 280, maxWC: 0.60,
+    color: '#7a9ab5', icon: '⚪',
+    note: 'غير إنشائي — متطلبات أخف'
+  },
+  {
+    keys: ['road','طريق','رصيف','pavement','sidewalk','curb'],
+    label: 'طرق وأرصفة',
+    minCement: 300, maxWC: 0.50,
+    color: '#7a9ab5', icon: '⚫',
+    note: 'متطلبات مقاومة التآكل'
+  },
+  {
+    keys: ['wall','جدار','حائط','retaining','استنادي'],
+    label: 'جدران',
+    minCement: 300, maxWC: 0.52,
+    color: '#4db8ff', icon: '🔵',
+    note: 'متطلبات عادية'
+  },
+];
+
+function detectElement(text) {
+  if(!text || text === '—') return null;
+  const t = text.toLowerCase().trim();
+  for(const rule of ELEMENT_RULES){
+    for(const key of rule.keys){
+      if(t.includes(key.toLowerCase())) return rule;
+    }
+  }
+  return null; // not recognized
+}
+
+// Show live hint below usage input
+function onUsageInput() {
+  const val = document.getElementById('usage').value;
+  const hint = document.getElementById('usageHint');
+  const rule = detectElement(val);
+  if(!val || val === '—'){
+    hint.innerHTML = '<span style="color:#4a7a9b">اكتب نوع المنشأ — ستظهر المتطلبات تلقائياً</span>';
+    return;
+  }
+  if(rule){
+    hint.innerHTML = `${rule.icon} <strong style="color:${rule.color}">${rule.label}</strong> &nbsp;|&nbsp; سمنت أدنى: <strong>${rule.minCement} kg</strong> &nbsp;|&nbsp; W/C أقصى: <strong>${rule.maxWC}</strong> &nbsp;<span style="color:#7a9ab5">— ${rule.note}</span>`;
+  } else {
+    hint.innerHTML = '<span style="color:#f5a623">⚠️ نوع غير معروف — سيُطبَّق الحد الأدنى الافتراضي 300 kg</span>';
+  }
+}
+
+// Water content table (base, before admixture) L/m3 — ACI 211 Table 6.3.3
+// Columns: gravel max size [10, 12, 14, 17, 19, 20, 25, 40] mm
+// Rows: slump midpoints
+const WATER_MATRIX = {
+  slumps: [25, 50, 75, 100, 125, 150, 175, 200, 225, 250],
+  sizes:  [10,  12,  14,  17,  19,  20,  25,  40],
+  data: [
+  // 10    12    14    17    19    20    25    40
+    [205, 200,  196,  191,  188,  185,  180,  170], // 25mm
+    [215, 210,  206,  200,  197,  195,  189,  179], // 50mm
+    [225, 219,  214,  208,  205,  200,  195,  185], // 75mm
+    [230, 224,  219,  213,  210,  206,  200,  190], // 100mm
+    [235, 229,  224,  217,  214,  210,  204,  194], // 125mm
+    [240, 234,  228,  221,  218,  215,  208,  198], // 150mm
+    [245, 238,  232,  225,  222,  219,  212,  201], // 175mm
+    [250, 243,  237,  229,  226,  222,  215,  204], // 200mm
+    [254, 247,  240,  232,  229,  225,  218,  207], // 225mm
+    [258, 251,  244,  235,  232,  228,  221,  210], // 250mm
+  ]
+};
+
+function getBaseWater(slump, gravelSize) {
+  const slumps = WATER_MATRIX.slumps;
+  const sizes  = WATER_MATRIX.sizes;
+  const data   = WATER_MATRIX.data;
+
+  // Find gravel size column — interpolate between nearest sizes
+  let sc = sizes.length - 1;
+  for(let i = 0; i < sizes.length - 1; i++){
+    if(gravelSize <= sizes[i+1]){ sc = i; break; }
+  }
+  // Interpolate between two size columns
+  let colFrac = 0;
+  if(sc < sizes.length - 1){
+    colFrac = (gravelSize - sizes[sc]) / (sizes[sc+1] - sizes[sc]);
+  }
+
+  // Find slump row — interpolate between nearest slumps
+  let sr = slumps.length - 1;
+  for(let i = 0; i < slumps.length - 1; i++){
+    if(slump <= slumps[i+1]){ sr = i; break; }
+  }
+  let rowFrac = 0;
+  if(sr < slumps.length - 1){
+    rowFrac = (slump - slumps[sr]) / (slumps[sr+1] - slumps[sr]);
+  }
+
+  // Bilinear interpolation
+  const sc2 = Math.min(sc+1, sizes.length-1);
+  const sr2 = Math.min(sr+1, slumps.length-1);
+  const w00 = data[sr][sc];
+  const w10 = data[sr][sc2];
+  const w01 = data[sr2][sc];
+  const w11 = data[sr2][sc2];
+  const w0  = w00 + colFrac * (w10 - w00);
+  const w1  = w01 + colFrac * (w11 - w01);
+  return w0 + rowFrac * (w1 - w0);
+}
+
+// Gravel volume fraction — ACI Table 6.3.6 (for FM=2.7)
+// Extended to cover all sizes
+const GRAVEL_FRAC_TBL = [[10,0.50],[12,0.54],[14,0.57],[17,0.62],[19,0.64],[20,0.66],[25,0.71],[40,0.75]];
+function getGravelFrac(gravelSize, FM) {
+  // Interpolate from table
+  const pts = GRAVEL_FRAC_TBL;
+  let base = pts[pts.length-1][1];
+  for(let i=0;i<pts.length-1;i++){
+    if(gravelSize>=pts[i][0] && gravelSize<=pts[i+1][0]){
+      const t=(gravelSize-pts[i][0])/(pts[i+1][0]-pts[i][0]);
+      base = pts[i][1] + t*(pts[i+1][1]-pts[i][1]);
+      break;
+    }
+    if(gravelSize<=pts[0][0]){ base=pts[0][1]; break; }
+  }
+  // Adjust for FM deviation from 2.7
+  return base + (2.7 - FM) * 0.05;
+}
+
+function calcMix() {
+  // Read materials
+  const cSG = parseFloat(document.getElementById('cementSG').value);
+  const sandFM = parseFloat(document.getElementById('sandFM').value);
+  const sandSG = parseFloat(document.getElementById('sandSG').value);
+  const sandAbs = parseFloat(document.getElementById('sandAbs').value);
+  const sandMC = parseFloat(document.getElementById('sandMC').value);
+  const gravelSize = parseInt(document.getElementById('gravelSize').value);
+  const gravelSizeMin = parseInt(document.getElementById('gravelSizeMin').value) || 5;
+  const gravelSG = parseFloat(document.getElementById('gravelSG').value);
+  const gravelRD = parseFloat(document.getElementById('gravelRD').value);
+  const gravelAbs = parseFloat(document.getElementById('gravelAbs').value);
+  const gravelMC = parseFloat(document.getElementById('gravelMC').value);
+  const admixType = document.getElementById('admixType').value;
+  const admixDose = parseFloat(document.getElementById('admixDose').value);
+  const waterReduction = parseFloat(document.getElementById('waterReduction').value);
+
+  state = {...state, cSG, sandFM, sandSG, sandAbs, sandMC, gravelSize, gravelSizeMin, gravelSG, gravelRD, gravelAbs, gravelMC, admixType, admixDose, waterReduction};
+
+  // Step 1: fcm, W/C
+  const fcm = state.fcm;
+  const wc = getWC(fcm);
+
+  // Step 2: Water
+  const baseWater = getBaseWater(state.slump, gravelSize);
+  const actualWater = admixType === 'none' ? baseWater : baseWater * (1 - waterReduction/100);
+  const water = Math.round(actualWater);
+
+  // Step 3: Cement
+  const cement = Math.round(water / wc / 10) * 10;
+
+  // Smart element detection — adjust min cement and max W/C
+  const elemRule = detectElement(state.usage);
+  const minC   = elemRule ? elemRule.minCement : 300;
+  const maxWC  = elemRule ? elemRule.maxWC     : 0.65;
+  const finalCement = Math.max(cement, minC);
+  // If W/C exceeds max for this element → increase cement further
+  const wcCheck = water / finalCement;
+  const finalCement2 = wcCheck > maxWC ? Math.ceil(water / maxWC / 10) * 10 : finalCement;
+  const finalWC = water / finalCement2;
+  state.elemRule = elemRule;
+
+  // Step 4: Gravel
+  const gravelFixed = document.getElementById('gravelFixed').checked;
+  const gravelFrac = getGravelFrac(gravelSize, sandFM);
+  const gravel = gravelFixed ? 1020 : Math.round(gravelFrac * gravelRD / 10) * 10;
+
+  // Step 5: Sand (absolute volume)
+  const Vc = finalCement2 / (cSG * 1000);
+  const Vw = water / 1000;
+  const Vg = gravel / (gravelSG * 1000);
+  const Vair = 0.02;
+  const Vs = 1 - Vc - Vw - Vg - Vair;
+  const sand = Math.round(Vs * sandSG * 1000 / 10) * 10;
+
+  // Step 6: Admixture
+  const admix = admixType === 'none' ? 0 : (finalCement2 * admixDose / 100);
+
+  // Total check
+  const totalVol = Vc + Vw + Vg + Vs + Vair;
+
+  state = {...state, fcm, wc, finalWC, baseWater, water, finalCement: finalCement2, gravel, sand, admix, Vc, Vw, Vg, Vs, Vair, totalVol, sandFM, gravelFrac, minC, maxWC};
+
+  // Display calculation steps
+  const wcColor = finalWC < 0.40 ? '#4dffaa' : finalWC < 0.50 ? '#ffdd4d' : '#ff6b6b';
+  const wcLabel = finalWC < 0.40 ? '✅ ممتاز' : finalWC < 0.50 ? '⚠️ مقبول' : '❌ مرتفع';
+
+  const html = `
+    <div class="card">
+      <div class="card-title"><div class="icon">🧮</div> خطوات الحساب — ACI 211</div>
+
+      <div class="calc-step">
+        <div class="step-title">الخطوة 1 — مقاومة التصميم fcm</div>
+        ${state.sigma === 0
+          ? `<code>أسلوب المصمم: fcm = fck = <strong>${fcm.toFixed(1)} MPa</strong> (بدون هامش إحصائي)</code>
+             <div class="tip-box">💡 المصمم يصمم مباشرة على fck ويعتمد على جودة الإسمنت 42.5R والإضافة الملدّنة للهامش الطبيعي. هذا يطابق النماذج الحقيقية.</div>`
+          : `<code>fcm = fck + 1.645 × σ</code>
+             <code>fcm = ${state.fck} + 1.645 × ${state.sigma} = <strong>${fcm.toFixed(1)} MPa</strong></code>
+             <div class="tip-box">💡 هامش أمان إحصائي ${(1.645*state.sigma).toFixed(1)} MPa — ضمان تحقيق C-${state.fck} بثقة 95%</div>`
+        }
+      </div>
+
+      <div class="calc-step">
+        <div class="step-title">الخطوة 2 — نسبة الماء/السمنت (W/C)</div>
+        <code>من جدول ACI لـ fcm = ${fcm.toFixed(1)} MPa</code>
+        <code>W/C = <strong>${wc.toFixed(3)}</strong></code>
+        <div class="wc-gauge">
+          <span style="font-size:0.8em;color:#7a9ab5;white-space:nowrap">W/C</span>
+          <div class="wc-bar"><div class="wc-fill" style="width:${wc*200}%;background:${wcColor}"></div></div>
+          <span style="color:${wcColor};font-weight:700;white-space:nowrap">${wc.toFixed(3)} ${wcLabel}</span>
+        </div>
+        <div class="tip-box">💡 <strong>القاعدة:</strong> كلما قلّت W/C → زادت المقاومة وقلّت النفاذية. للأساسات: لا تتجاوز 0.45</div>
+      </div>
+
+      <div class="calc-step">
+        <div class="step-title">الخطوة 3 — كمية الماء</div>
+        <code>الماء الأساسي (من جدول ACI، حصى ${state.gravelSizeMin}-${gravelSize}mm، هبوط ${state.slumpFrom}-${state.slumpTo}mm) = ${baseWater.toFixed(0)} L/m³</code>
+        ${admixType !== 'none' ? `<code>تخفيض بسبب الإضافة: ${baseWater.toFixed(0)} × (1 - ${waterReduction}/100) = <strong>${water} L/m³</strong></code>` : `<code>الماء الفعلي = <strong>${water} L/m³</strong></code>`}
+        <div class="tip-box">💡 الإضافة الملدّنة تسمح لنا بتقليل الماء مع الحفاظ على نفس الهبوط → تحسن المقاومة!</div>
+      </div>
+
+      <div class="calc-step">
+        <div class="step-title">الخطوة 4 — كمية الإسمنت</div>
+        <code>السمنت = الماء ÷ W/C = ${water} ÷ ${wc.toFixed(3)} = ${cement} kg</code>
+        ${elemRule
+          ? `<code>${elemRule.icon} نوع المنشأ: <strong>${elemRule.label}</strong> — الحد الأدنى: ${elemRule.minCement} kg | W/C أقصى: ${elemRule.maxWC}</code>`
+          : `<code>⚪ نوع غير معروف — الحد الأدنى الافتراضي: 300 kg</code>`
+        }
+        ${finalCement2 > cement
+          ? `<code>⚠️ رُفع السمنت من ${cement} إلى <strong>${finalCement2} kg/m³</strong> (بسبب الحد الأدنى أو حد W/C)</code>`
+          : `<code>السمنت النهائي = <strong>${finalCement2} kg/m³</strong></code>`
+        }
+        <code>W/C الفعلية = ${water} ÷ ${finalCement2} = <strong style="color:${wcColor}">${finalWC.toFixed(3)}</strong></code>
+      </div>
+
+      <div class="calc-step orange">
+        <div class="step-title">الخطوة 5 — كمية الحصى</div>
+        ${gravelFixed
+          ? `<code>الحصى (مثبّت من النماذج الحقيقية) = <strong>1020 kg/m³</strong></code>
+             <div class="tip-box">💡 المصمم يثبّت الحصى على 1020 في جميع خلطاته بناءً على الكثافة المدكوكة الفعلية لمصدر حصاه</div>`
+          : `<code>من جدول ACI (حصى ${state.gravelSizeMin}-${gravelSize}mm، FM الرمل = ${sandFM}): نسبة = ${gravelFrac.toFixed(3)} m³/m³</code>
+             <code>وزن الحصى = ${gravelFrac.toFixed(3)} × ${gravelRD} = <strong>${gravel} kg/m³</strong></code>
+             <div class="tip-box">💡 <strong>تعديل حسب FM:</strong> رمل ناعم (FM صغير) → نقلل الحصى قليلاً</div>`
+        }
+      </div>
+
+      <div class="calc-step">
+        <div class="step-title">الخطوة 6 — كمية الرمل (طريقة الحجم المطلق)</div>
+        <code>حجم السمنت  = ${finalCement2} ÷ (${cSG} × 1000) = ${Vc.toFixed(4)} m³</code>
+        <code>حجم الماء   = ${water} ÷ 1000 = ${Vw.toFixed(4)} m³</code>
+        <code>حجم الحصى  = ${gravel} ÷ (${gravelSG} × 1000) = ${Vg.toFixed(4)} m³</code>
+        <code>حجم الهواء = ${Vair} m³</code>
+        <code>المجموع = ${(Vc+Vw+Vg+Vair).toFixed(4)} m³</code>
+        <code>حجم الرمل = 1 - ${(Vc+Vw+Vg+Vair).toFixed(4)} = ${Vs.toFixed(4)} m³</code>
+        <code>وزن الرمل = ${Vs.toFixed(4)} × ${sandSG} × 1000 = <strong>${sand} kg/m³</strong></code>
+        <div class="tip-box">💡 التحقق: مجموع الحجوم = ${totalVol.toFixed(4)} m³ ${Math.abs(totalVol-1)<0.01?'✅ صحيح!':'⚠️ راجع الحسابات'}</div>
+      </div>
+
+      ${admixType !== 'none' ? `
+      <div class="calc-step">
+        <div class="step-title">الخطوة 7 — الإضافة الكيميائية</div>
+        <code>الإضافة = ${finalCement} × ${admixDose}% = <strong>${admix.toFixed(2)} L/m³</strong></code>
+      </div>` : ''}
+    </div>
+  `;
+  document.getElementById('calcSteps').innerHTML = html;
+
+  // Moisture correction
+  const sandSSD = sandAbs/100;
+  const sandFreeMC = (sandMC - sandAbs)/100;
+  const gravelSSD = gravelAbs/100;
+  const gravelFreeMC = (gravelMC - gravelAbs)/100;
+
+  const sandWet = Math.round(sand * (1 + sandMC/100));
+  const gravelWet = Math.round(gravel * (1 + gravelMC/100));
+  const waterFromSand = sand * sandFreeMC;
+  const waterFromGravel = gravel * gravelFreeMC;
+  const adjustedWater = water - waterFromSand - waterFromGravel;
+
+  state = {...state, sandWet, gravelWet, adjustedWater, waterFromSand, waterFromGravel};
+
+  const moistureHtml = `
+    <div class="calc-step">
+      <div class="step-title">تصحيح الرمل</div>
+      <code>رطوبة الرمل = ${sandMC}% | امتصاص الرمل = ${sandAbs}%</code>
+      <code>رطوبة حرة في الرمل = ${sandMC}% - ${sandAbs}% = ${(sandMC-sandAbs).toFixed(1)}%</code>
+      <code>وزن الرمل الرطب = ${sand} × (1 + ${sandMC}/100) = <strong>${sandWet} kg</strong></code>
+      <code>ماء يُطرح من الماء المضاف = ${sand} × ${(sandMC-sandAbs).toFixed(1)}/100 = <strong>${waterFromSand.toFixed(1)} L</strong></code>
+    </div>
+    <div class="calc-step">
+      <div class="step-title">تصحيح الحصى</div>
+      <code>رطوبة الحصى = ${gravelMC}% | امتصاص الحصى = ${gravelAbs}%</code>
+      <code>رطوبة حرة في الحصى = ${gravelMC}% - ${gravelAbs}% = ${(gravelMC-gravelAbs).toFixed(1)}%</code>
+      <code>وزن الحصى الرطب = ${gravel} × (1 + ${gravelMC}/100) = <strong>${gravelWet} kg</strong></code>
+      <code>ماء يُطرح/يُضاف = ${gravel} × ${(gravelMC-gravelAbs).toFixed(1)}/100 = <strong>${waterFromGravel.toFixed(1)} L</strong></code>
+    </div>
+    <div class="calc-step">
+      <div class="step-title">✅ الماء المعدّل الفعلي للموقع</div>
+      <code>الماء النظري = ${water} L</code>
+      <code>تصحيح الرمل = ${waterFromSand.toFixed(1)} L (${waterFromSand>=0?'يُطرح':'يُضاف'})</code>
+      <code>تصحيح الحصى = ${Math.abs(waterFromGravel).toFixed(1)} L (${waterFromGravel>=0?'يُطرح':'يُضاف'})</code>
+      <code style="font-size:1.1em">الماء الفعلي = ${water} - ${waterFromSand.toFixed(1)} - ${waterFromGravel.toFixed(1)} = <strong>${adjustedWater.toFixed(1)} L/m³</strong></code>
+      <div class="tip-box">💡 <strong>مهم جداً:</strong> بعد المطر أو في الطقس الرطب تزيد رطوبة الرمل بشكل كبير. قِسها دائماً قبل كل صبة!</div>
+    </div>
+  `;
+  document.getElementById('moistureCalc').innerHTML = moistureHtml;
+
+  // Final results
+  buildFinalResults();
+  buildReport();
+
+  doneSteps.add(1);
+}
+
+function buildFinalResults() {
+  const s = state;
+  const wcColor = s.finalWC < 0.40 ? 'green' : s.finalWC < 0.50 ? 'yellow' : 'red';
+
+  const html = `
+    <div class="card">
+      <div class="card-title"><div class="icon">✅</div> الخلطة النهائية لكل م³ (نظري)</div>
+      <div class="grid3" style="margin-bottom:20px">
+        <div class="material-card"><div class="mat-icon">🏭</div><div class="mat-name">إسمنت</div><div class="mat-val">${s.finalCement}</div><div class="mat-unit">kg/m³</div></div>
+        <div class="material-card"><div class="mat-icon">🟡</div><div class="mat-name">رمل (جاف)</div><div class="mat-val">${s.sand}</div><div class="mat-unit">kg/m³</div></div>
+        <div class="material-card"><div class="mat-icon">🔵</div><div class="mat-name">حصى (جاف)</div><div class="mat-val">${s.gravel}</div><div class="mat-unit">kg/m³</div></div>
+        <div class="material-card"><div class="mat-icon">💧</div><div class="mat-name">ماء (نظري)</div><div class="mat-val">${s.water}</div><div class="mat-unit">L/m³</div></div>
+        <div class="material-card"><div class="mat-icon">💧</div><div class="mat-name">ماء معدّل</div><div class="mat-val">${s.adjustedWater.toFixed(1)}</div><div class="mat-unit">L/m³</div></div>
+        ${s.admixType!=='none'?`<div class="material-card"><div class="mat-icon">⚗️</div><div class="mat-name">إضافة</div><div class="mat-val">${s.admix.toFixed(2)}</div><div class="mat-unit">L/m³</div></div>`:''}
+      </div>
+
+      <div class="result-box">
+        <div class="result-row"><span class="result-label">نسبة الماء/السمنت W/C</span><span class="result-value ${wcColor}">${s.finalWC.toFixed(3)}</span></div>
+        <div class="result-row"><span class="result-label">مقاومة التصميم fcm</span><span class="result-value">${s.fcm.toFixed(1)} MPa</span></div>
+        <div class="result-row"><span class="result-label">مقاومة المطلوبة fck</span><span class="result-value green">C-${s.fck} (${s.fck} MPa)</span></div>
+        <div class="result-row"><span class="result-label">نسبة الإسمنت/الرمل/الحصى</span><span class="result-value">1 : ${(s.sand/s.finalCement).toFixed(2)} : ${(s.gravel/s.finalCement).toFixed(2)}</span></div>
+      </div>
+
+      <div class="alert alert-success">
+        <span>✅</span>
+        <div>الخلطة مصممة بنجاح. تذكر تنفيذ الخلطة التجريبية (Trial Mix) وقياس الهبوط الفعلي قبل الاعتماد النهائي!</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div class="icon">📅</div> النتائج المتوقعة للمكعبات</div>
+      <table class="final-table">
+        <tr><th>العمر</th><th>% من 28 يوم</th><th>المتوقع (MPa)</th><th>الحد الأدنى</th><th>الحالة</th></tr>
+        <tr><td>3 أيام</td><td>40%</td><td>${(s.fcm*0.40).toFixed(1)}</td><td>${(s.fck*0.40).toFixed(1)} MPa</td><td>🟡 إنذار مبكر</td></tr>
+        <tr><td>7 أيام</td><td>65-70%</td><td>${(s.fcm*0.67).toFixed(1)}</td><td>${(s.fck*0.65).toFixed(1)} MPa</td><td>⚠️ مراقبة</td></tr>
+        <tr class="highlight"><td>28 يوم</td><td>100%</td><td>${s.fcm.toFixed(1)}</td><td>${s.fck} MPa</td><td>✅ القرار النهائي</td></tr>
+        <tr><td>56 يوم</td><td>110-115%</td><td>${(s.fcm*1.12).toFixed(1)}</td><td>—</td><td>📈 مرجعي</td></tr>
+      </table>
+      <div class="tip-box" style="margin-top:12px">
+        💡 <strong>قاعدة السبعة أيام:</strong> إذا كانت نتيجة 7 أيام ≥ 70% من fck → الخلطة على المسار الصحيح
+      </div>
+    </div>
+  `;
+  document.getElementById('finalResults').innerHTML = html;
+}
+
+function buildReport() {
+  const s = state;
+  const d = new Date();
+  const dateStr = d.toLocaleDateString('ar-SA');
+
+  const html = `
+    <div class="result-box" style="margin-bottom:16px">
+      <div style="text-align:center;padding:10px 0 16px">
+        <div style="font-size:1.3em;font-weight:700;color:#4db8ff;margin-bottom:4px">تقرير تصميم الخلطة الكونكريتية</div>
+        <div style="color:#7a9ab5;font-size:0.85em">طريقة ACI 211 | التاريخ: ${dateStr}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+        <div style="background:#0f1923;padding:12px;border-radius:8px;border:1px solid #2a4060">
+          <div style="color:#7a9ab5;font-size:0.8em;margin-bottom:8px">📋 المتطلبات</div>
+          <div style="font-size:0.88em;line-height:1.9">
+            نوع الخلطة: <strong style="color:#4dffaa">C-${s.fck}</strong><br>
+            مقاومة التصميم: <strong>${s.fcm.toFixed(1)} MPa</strong><br>
+            الهبوط: <strong>${s.slumpFrom} – ${s.slumpTo} mm</strong><br>
+            أقصى حجم حصى: <strong>${s.gravelSizeMin}-${s.gravelSize} mm</strong>
+          </div>
+        </div>
+        <div style="background:#0f1923;padding:12px;border-radius:8px;border:1px solid #2a4060">
+          <div style="color:#7a9ab5;font-size:0.8em;margin-bottom:8px">🔬 بيانات المواد</div>
+          <div style="font-size:0.88em;line-height:1.9">
+            FM الرمل: <strong>${s.sandFM}</strong><br>
+            امتصاص الحصى: <strong>${s.gravelAbs}%</strong><br>
+            رطوبة الرمل: <strong>${s.sandMC}%</strong><br>
+            رطوبة الحصى: <strong>${s.gravelMC}%</strong>
+          </div>
+        </div>
+      </div>
+
+      <table class="final-table">
+        <tr><th>المادة</th><th>الكمية لكل م³ (جاف)</th><th>الكمية المعدّلة (رطب)</th><th>الوحدة</th></tr>
+        <tr><td>🏭 إسمنت</td><td>${s.finalCement}</td><td>${s.finalCement}</td><td>kg</td></tr>
+        <tr><td>🟡 رمل</td><td>${s.sand}</td><td>${s.sandWet}</td><td>kg</td></tr>
+        <tr><td>🔵 حصى</td><td>${s.gravel}</td><td>${s.gravelWet}</td><td>kg</td></tr>
+        <tr><td>💧 ماء</td><td>${s.water}</td><td>${s.adjustedWater.toFixed(1)}</td><td>L</td></tr>
+        ${s.admixType!=='none'?`<tr><td>⚗️ إضافة</td><td>${s.admix.toFixed(2)}</td><td>${s.admix.toFixed(2)}</td><td>L</td></tr>`:''}
+      </table>
+
+      <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+        <div style="flex:1;min-width:160px;background:#0a2a4a;padding:12px;border-radius:8px;text-align:center;border:1px solid #1a4a7a">
+          <div style="font-size:0.75em;color:#7a9ab5">W/C</div>
+          <div style="font-size:1.8em;font-weight:700;color:${s.finalWC<0.40?'#4dffaa':s.finalWC<0.50?'#ffdd4d':'#ff6b6b'}">${s.finalWC.toFixed(3)}</div>
+        </div>
+        <div style="flex:1;min-width:160px;background:#0a2a4a;padding:12px;border-radius:8px;text-align:center;border:1px solid #1a4a7a">
+          <div style="font-size:0.75em;color:#7a9ab5">نسبة س:ر:ح</div>
+          <div style="font-size:1.1em;font-weight:700;color:#4db8ff">1:${(s.sand/s.finalCement).toFixed(1)}:${(s.gravel/s.finalCement).toFixed(1)}</div>
+        </div>
+        <div style="flex:1;min-width:160px;background:#0a2a1a;padding:12px;border-radius:8px;text-align:center;border:1px solid #1a5a2a">
+          <div style="font-size:0.75em;color:#7a9ab5">المقاومة المستهدفة</div>
+          <div style="font-size:1.8em;font-weight:700;color:#4dffaa">C-${s.fck}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <span>📝</span>
+      <div>
+        <strong>ملاحظات مهمة:</strong><br>
+        1. هذا تصميم نظري — يجب تنفيذ خلطة تجريبية قبل الاعتماد النهائي<br>
+        2. قِس الهبوط لكل خلطة قبل الصب<br>
+        3. اصنع 3 مكعبات على الأقل لكل 50 م³<br>
+        4. عالج المكعبات في الماء فوراً بعد الفك (23°C ± 2°C)<br>
+        5. أعِد قياس رطوبة الركام يومياً
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:16px;color:#4a7a9b;font-size:0.8em;margin-top:8px">
+      تم التصميم بطريقة ACI 211 | المصمم: _________________ | التوقيع: _________________
+    </div>
+  `;
+  document.getElementById('reportContent').innerHTML = html;
+}
+
+function resetAll() {
+  doneSteps.clear();
+  state = {};
+  document.querySelectorAll('.step-btn').forEach(b => { b.classList.remove('done','active'); });
+  document.getElementById('nav0').classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  const cb = document.getElementById('gravelFixed');
+  const lbl = document.getElementById('gravelModeLabel');
+  if(cb && lbl){
+    cb.addEventListener('change', function(){
+      if(this.checked){
+        lbl.textContent = 'مثبّت ✅';
+        lbl.style.background = '#0a3a2a';
+        lbl.style.color = '#4dffaa';
+        lbl.style.borderColor = '#4dffaa';
+      } else {
+        lbl.textContent = 'حساب ACI 🔢';
+        lbl.style.background = '#0a2a4a';
+        lbl.style.color = '#4db8ff';
+        lbl.style.borderColor = '#4db8ff';
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
